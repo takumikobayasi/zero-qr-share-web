@@ -4,6 +4,8 @@ const LIMIT = 256 * 1024, CHUNK = 150;
 let timer, frames = [], index = 0, stream, scanning = false, transfer, blobUrl;
 const status = text => { $('status').textContent = text; };
 function stop() {
+  if (typeof opticalStop === "function") { opticalStop(); $('opticalStop').hidden=true; }
+  delete $('qr').dataset.shown;
   clearTimeout(timer); timer = null;
   scanning = false;
   if (stream) stream.getTracks().forEach(t => t.stop());
@@ -15,6 +17,7 @@ function draw(text) {
   const size = qr.getModuleCount(), scale = Math.max(2, Math.floor(430 / (size + 8)));
   const canvas = $('qr'); canvas.hidden = false;
   canvas.width = canvas.height = (size + 8) * scale;
+  if (!canvas.dataset.shown) { canvas.dataset.shown='1'; window.scrollTo(0,0); }
   const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle = '#000';
   for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(qr.isDark(y,x)) ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale);
@@ -34,9 +37,9 @@ function decode(text) {
 async function digest(bytes) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 }
-$('file').onchange = async event => {
-  stop(); const file=event.target.files[0]; if(!file)return;
-  if(file.size>LIMIT){status('256KB以下のファイルを選んでください');return;}
+async function prepareSend(file) {
+  stop(); if(!file)return;
+  if(file.size>LIMIT){status('256KBを超えています。画像・動画は変換を試せます。');return;}
   try {
     const bytes=new Uint8Array(await file.arrayBuffer()), hash=await digest(bytes);
     const total=Math.max(1,Math.ceil(bytes.length/CHUNK));
@@ -44,7 +47,8 @@ $('file').onchange = async event => {
     frames=Array.from({length:total},(_,i)=>'ZQR1:'+JSON.stringify({h:hash,n:name,s:bytes.length,i,t:total,d:encode(bytes.slice(i*CHUNK,(i+1)*CHUNK))}));
     index=0; $('pause').hidden=false; $('pause').textContent='表示を止める'; tick();
   }catch(e){status('ファイルを準備できませんでした');}
-};
+}
+$('file').onchange = event => prepareSend(event.target.files[0]);
 $('pause').onclick=()=>{
   if(timer){clearTimeout(timer);timer=null;$('pause').textContent='表示を再開';}
   else{$('pause').textContent='表示を止める';tick();}
@@ -94,7 +98,7 @@ $('receive').onclick=async()=>{
         ctx.drawImage(video,0,0);const image=ctx.getImageData(0,0,canvas.width,canvas.height);
         const qr=jsQR(image.data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'});
         if(qr)window.onQRFrame(qr.data);}
-      setTimeout(scan,120);
+      setTimeout(scan,65);
     };scan();
   }catch(e){stop();status('カメラを開けません。ブラウザのカメラ許可を確認してください');}
 };
