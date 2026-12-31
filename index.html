@@ -1,17 +1,37 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZERO QR共有</title>
-<style>body{font:18px sans-serif;margin:12px;background:#f6f4ee;color:#172e35}button,input{font:inherit;margin:5px 0;padding:10px;max-width:100%;box-sizing:border-box}button:focus,input:focus{outline:4px solid #e46934}button{display:block;width:100%}canvas{max-width:100%;height:auto;image-rendering:pixelated}video{width:100%;max-height:230px}#status{white-space:pre-wrap;background:#e4ece8;padding:8px;margin:4px 0;font-size:16px;overflow-wrap:anywhere}h1{font-size:20px;margin:4px 0}a{display:block;padding:12px}label{display:block;margin:10px 0}</style>
+<style>
+body{font:18px sans-serif;margin:10px;background:#f6f4ee;color:#172e35}
+[hidden]{display:none!important}button,input,select{font:inherit;box-sizing:border-box;max-width:100%}
+button{display:block;width:100%;padding:10px;margin:5px 0}button:focus,input:focus,select:focus{outline:3px solid #e46934}
+canvas{max-width:100%;height:auto;image-rendering:pixelated}h1{font-size:20px;margin:4px 0}
+#status{white-space:pre-wrap;background:#e4ece8;padding:6px;margin:4px 0;font-size:16px;overflow-wrap:anywhere}
+label{display:block;margin:6px 0}select{width:100%;padding:6px}
+</style>
 <canvas id="qr" hidden></canvas>
-<h1>QRでファイル共有</h1>
-<p id="status" role="status">ファイルを選ぶか「受け取る」を選んでください。</p>
+<h1>ファイル共有</h1>
+<p id="status" role="status">送るか受け取るを選んでください。</p>
+<button id="sendMain">送る</button>
 <button id="receive">受け取る</button>
-<label>送るファイル（256KBまで）<input type="file" id="file"></label>
-<button id="convert" hidden>画像・動画を圧縮して送る</button>
-<button id="opticalSend" hidden>高速QRで送る（8MBまで）</button>
-<button id="opticalStop" hidden>高速QRを終了</button>
-<button id="guide">相手に受信ページを開いてもらう</button>
-<label>切替間隔<select id="interval"><option value="600">ゆっくり</option><option value="300" selected>標準（300ms）</option><option value="150">速い（150ms）</option><option value="100">高速（100ms）</option><option value="66">最高速（66ms）</option></select></label>
-<button id="pause" hidden>表示を止める</button><video id="video" playsinline muted hidden></video>
+<input type="file" id="file" hidden>
+<section id="sendPanel" hidden>
+<p id="fileName"></p>
+<button id="settingsToggle">送信設定</button>
+<section id="sendSettings" hidden>
+<label>送信方法<select id="method"><option value="auto">自動</option><option value="optical">高速QR</option></select></label>
+<label>QR切替間隔<select id="interval"><option value="600">ゆっくり</option><option value="300" selected>標準</option><option value="150">速い</option><option value="100">高速</option><option value="66">最高速</option></select></label>
+</section>
+<button id="sendStart">送信開始</button>
+</section>
+<button id="opticalStop" hidden>QR送信を終了</button>
 <a id="download" hidden>受信ファイルを保存</a>
-<script src="vendor/qrcode.js"></script><script src="vendor/jsQR.js"></script><script src="app.js"></script><script src="media.js"></script>
-<script src="optical.js"></script>
+<div hidden>
+<button id="easyShare" hidden>かんたん送信</button>
+<button id="local" hidden>元の画質でWi-Fi送信</button><button id="localStop" hidden>Wi-Fi送信を終了</button>
+<button id="opticalSend" hidden>高速QRで送る</button><button id="convert" hidden>画像・動画を圧縮して送る</button>
+<button id="guide" hidden>相手に受信ページを開いてもらう</button>
+<button id="pause" hidden>表示を止める</button>
+</div>
+<video id="video" playsinline muted hidden></video>
+<script src="vendor/qrcode.js"></script><script src="vendor/jsQR.js"></script>
+<script src="app.js"></script><script src="media.js"></script><script src="optical.js"></script><script src="simple.js"></script>
 </html>
