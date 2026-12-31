@@ -3,6 +3,7 @@ const OPT_LIMIT=8*1024*1024, OPT_BLOCK=400, OPT_GROUP=8;
 let optical=null, opticalTimer=null, opticalRx=null;
 const oldQRFrame=window.onQRFrame;
 function opticalStop() {
+  if(window.stopOpt3)window.stopOpt3();
   clearTimeout(opticalTimer);opticalTimer=null;optical=null;opticalRx=null;
 }
 function opticalPacket(group,slot) {
