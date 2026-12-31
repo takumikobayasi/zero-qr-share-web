@@ -30,3 +30,10 @@ if(new URLSearchParams(location.search).get('receive')==='1'){
     $('receive').click();
   },{once:true});
 }
+
+if(new URLSearchParams(location.search).get('send')==='1'){
+  window.addEventListener('load',()=>{
+    status('送るを押してファイルを選んでください。');
+    $('sendMain').focus();
+  },{once:true});
+}
