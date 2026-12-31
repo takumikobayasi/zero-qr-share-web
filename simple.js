@@ -37,3 +37,15 @@ if(new URLSearchParams(location.search).get('send')==='1'){
     $('sendMain').focus();
   },{once:true});
 }
+
+if(new URLSearchParams(location.search).get('send')==='1'){
+  $('sendStart').textContent='共有メニューを開く';
+  $('sendStart').onclick=async()=>{
+    const file=$('file').files[0];if(!file)return;
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try {await navigator.share({files:[file],title:'ZEROへ送る'});}
+      catch(e){if(e.name!=='AbortError')status('共有できませんでした。Wi-Fi転送に切り替えてください。');}
+    }else status('ファイル共有に非対応です。ZERO側でWi-Fi転送に切り替えてください。');
+  };
+  $('settingsToggle').hidden=true;
+}
