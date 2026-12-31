@@ -23,3 +23,10 @@ $('sendStart').onclick=()=>{
   $('opticalSend').click();
 };
 $('receive').addEventListener('click',()=>{$('sendPanel').hidden=true;});
+
+if(new URLSearchParams(location.search).get('receive')==='1'){
+  window.addEventListener('load',()=>{
+    status('受信カメラを起動します。許可が必要な場合は許可してください。');
+    $('receive').click();
+  },{once:true});
+}
